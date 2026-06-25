@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>RotanSistem · Produksi & Cashflow</title>
+<title>KaryanusaSistem · Produksi & Cashflow</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -509,7 +509,7 @@
     .qpgrid{max-height:none}
     .pcard{max-width:none}
     .sheet{align-items:center}
-    .sheet-card{border-radius:18px;max-width:880px;max-height:88vh;padding:8px 30px calc(28px + var(--safe-b));box-shadow:0 30px 80px rgba(0,0,0,.3)}
+    .sheet-card{border-radius:18px;max-width:600px;max-height:88vh;padding:8px 28px calc(26px + var(--safe-b));box-shadow:0 30px 80px rgba(0,0,0,.3)}
     .toast{bottom:36px}
   }
   @media (min-width:900px){ .sheet-card .grab{display:none} }
@@ -523,7 +523,7 @@
 <!-- LOGIN -->
 <div id="login" class="login">
   <div class="login-inner">
-    <div class="login-brand">Rotan<span>Sistem</span></div>
+    <div class="login-brand">Karyanusa<span>Sistem</span></div>
     <div class="login-sub">Produksi &amp; cashflow dalam satu tempat</div>
     <div class="role-btns">
       <button class="role-btn dark" onclick="login('owner')">
@@ -542,7 +542,7 @@
 <!-- APP -->
 <div id="app" class="app" style="display:none">
   <aside class="sidebar">
-    <div class="sb-brand">Rotan<span>Sistem</span></div>
+    <div class="sb-brand">Karyanusa<span>Sistem</span></div>
     <nav class="sb-nav" id="sbnav"></nav>
     <div class="sb-foot">
       <div class="sb-role" id="sbrole"></div>
@@ -554,7 +554,7 @@
   </aside>
   <div class="main">
     <header class="topbar">
-      <div class="brand">Rotan<span>Sistem</span></div>
+      <div class="brand">Karyanusa<span>Sistem</span></div>
       <div class="top-right">
         <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" aria-label="Tema"></button>
         <button class="ghost" onclick="logout()">Keluar</button>
@@ -642,6 +642,11 @@ function editIcon(eid){ return '<button class="edit-ic" title="Edit / koreksi" o
 
 function fmtRp(v){ return 'Rp '+Math.round(v).toLocaleString('id-ID'); }
 function fmtUsd(v){ return '$'+Math.round(v).toLocaleString('en-US'); }
+function moneyRp(el){var d=(el.value||'').replace(/\D/g,'').replace(/^0+(?=\d)/,'');el.value=d?Number(d).toLocaleString('id-ID'):'';return d===''?'':parseInt(d,10);}
+function moneyUsd(el){var raw=(el.value||'').replace(/[^0-9.]/g,'');var fd=raw.indexOf('.');if(fd!==-1)raw=raw.slice(0,fd+1)+raw.slice(fd+1).replace(/\./g,'');var p=raw.split('.');p[0]=p[0].replace(/^0+(?=\d)/,'');if(p[1]!==undefined)p[1]=p[1].slice(0,2);var disp=p[0]===''?'':Number(p[0]).toLocaleString('en-US');if(p.length>1)disp+='.'+p[1];el.value=disp;return (raw===''||raw==='.')?'':parseFloat(raw);}
+function numv(id){var e=document.getElementById(id);return e?(parseInt((e.value||'').replace(/\D/g,''),10)||0):0;}
+function dRp(v){return (v===''||v==null||isNaN(Number(v)))?'':Number(v).toLocaleString('id-ID');}
+function dUsd(v){return (v===''||v==null||isNaN(Number(v)))?'':Number(v).toLocaleString('en-US',{maximumFractionDigits:2});}
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function todayIso(){ return new Date().toISOString().slice(0,10); }
 function weekAgoIso(){ var d=new Date(); d.setDate(d.getDate()-7); return d.toISOString().slice(0,10); }
@@ -775,7 +780,7 @@ function vUang(){
   var h='<div class="vhead"><div class="vtitle">Uang</div><div class="vsub">posisi semua order aktif</div></div>';
 
   h+='<div class="kursbar"><div class="kb-l"><span class="kb-lbl">Kurs USD</span><span class="kb-sub">dipakai buat hitung untung dari harga buyer</span></div>'
-    +'<div class="kb-r"><span class="kb-pre">Rp</span><input id="kursInput" type="number" inputmode="numeric" min="1" value="'+state.kurs+'" onchange="setKurs(this.value)"><span class="kb-unit">/ $1</span></div></div>';
+    +'<div class="kb-r"><span class="kb-pre">Rp</span><input id="kursInput" type="text" inputmode="numeric" value="'+dRp(state.kurs)+'" oninput="moneyRp(this)" onchange="setKurs(this.value)"><span class="kb-unit">/ $1</span></div></div>';
 
   h+='<div class="stats">';
   h+='<div class="stat wide"><div class="stat-l">Perkiraan untung</div><div class="stat-v">'+fmtRp(totPr)+'</div><div class="stat-d">nilai jual '+fmtRp(totVal)+' dikurangi modal '+fmtRp(totBudget)+'</div></div>';
@@ -809,7 +814,7 @@ function vUang(){
   });
   return h+'</div>';
 }
-function setKurs(v){ var k=parseInt(v); if(!k||k<=0){toast('Kurs tidak valid');return;} state.kurs=k; save(); render(); toast('Kurs diubah jadi Rp '+k.toLocaleString('id-ID')+' / $1'); }
+function setKurs(v){ var k=parseInt(String(v).replace(/\D/g,''),10); if(!k||k<=0){toast('Kurs tidak valid');return;} state.kurs=k; save(); render(); toast('Kurs diubah jadi Rp '+k.toLocaleString('id-ID')+' / $1'); }
 
 function openSheet(id){
   var o=state.orders.filter(function(x){return x.id===id;})[0]; if(!o)return;
@@ -923,13 +928,13 @@ function openEdit(eid){
   h+='<div class="card" style="margin-top:14px">';
   if(kind==='setoran'){
     var maxq=f.it.qty;
-    h+='<div class="field"><label>Jumlah masuk (pcs)</label><input id="edQty" type="number" inputmode="numeric" min="1" value="'+e.qty+'"><div class="help">sebelumnya: <b>'+e.qty+' pcs</b></div></div>';
+    h+='<div class="field"><label>Jumlah masuk (pcs)</label><input id="edQty" type="text" inputmode="numeric" value="'+dRp(e.qty)+'" oninput="moneyRp(this)"><div class="help">sebelumnya: <b>'+e.qty+' pcs</b></div></div>';
   } else if(kind==='kasbon'){
-    h+='<div class="field"><label>Jumlah kasbon (Rp)</label><input id="edAmt" type="number" inputmode="numeric" min="1000" step="1000" value="'+e.amount+'"><div class="help">sebelumnya: <b>'+fmtRp(e.amount)+'</b> · ketik angka penuh</div></div>';
+    h+='<div class="field"><label>Jumlah kasbon (Rp)</label><input id="edAmt" type="text" inputmode="numeric" value="'+dRp(e.amount)+'" oninput="moneyRp(this)"><div class="help">sebelumnya: <b>'+fmtRp(e.amount)+'</b> · ketik angka penuh</div></div>';
   } else {
     var masukSpk=masukBy(f.it,e.c);
-    h+='<div class="field"><label>Jatah (pcs)</label><input id="edQty" type="number" inputmode="numeric" min="1" value="'+e.qty+'"><div class="help">sudah masuk '+masukSpk+' pcs · jatah jangan kurang dari itu</div></div>';
-    h+='<div class="field"><label>Upah per pcs (Rp)</label><input id="edRate" type="number" inputmode="numeric" min="1" value="'+e.rate+'"><div class="help">sebelumnya: <b>'+fmtRp(e.rate)+'/pcs</b></div></div>';
+    h+='<div class="field"><label>Jatah (pcs)</label><input id="edQty" type="text" inputmode="numeric" value="'+dRp(e.qty)+'" oninput="moneyRp(this)"><div class="help">sudah masuk '+masukSpk+' pcs · jatah jangan kurang dari itu</div></div>';
+    h+='<div class="field"><label>Upah per pcs (Rp)</label><input id="edRate" type="text" inputmode="numeric" value="'+dRp(e.rate)+'" oninput="moneyRp(this)"><div class="help">sebelumnya: <b>'+fmtRp(e.rate)+'/pcs</b></div></div>';
   }
   h+='<button class="btn-primary" onclick="saveEdit()">Simpan perubahan</button>';
   if(role==='owner'){ h+='<button class="dangerbtn" onclick="askDelete(\''+eid+'\')">Hapus data ini</button>'; }
@@ -947,17 +952,17 @@ function saveEdit(){
   if(!EDIT)return; var f=findEntry(EDIT.eid); if(!f){toast('Data tidak ketemu');return;}
   var e=f.e, kind=f.kind;
   if(kind==='setoran'){
-    var q=parseInt(document.getElementById('edQty').value); if(!q||q<=0){toast('Isi jumlah pcs');return;}
+    var q=numv('edQty'); if(!q||q<=0){toast('Isi jumlah pcs');return;}
     if(q===e.qty){closeReopen(f);return;}
     addLog('edit','setoran',esc(e.c)+' · '+f.it.produk+' — pcs '+e.qty+' → '+q);
     e.qty=q;
   } else if(kind==='kasbon'){
-    var a=parseInt(document.getElementById('edAmt').value); if(!a||a<=0){toast('Isi jumlah kasbon');return;}
+    var a=numv('edAmt'); if(!a||a<=0){toast('Isi jumlah kasbon');return;}
     if(a===e.amount){closeReopen(f);return;}
     addLog('edit','kasbon',esc(e.c)+' · '+f.it.produk+' — '+fmtRp(e.amount)+' → '+fmtRp(a));
     e.amount=a;
   } else {
-    var q2=parseInt(document.getElementById('edQty').value), r2=parseInt(document.getElementById('edRate').value);
+    var q2=numv('edQty'), r2=numv('edRate');
     var masukSpk=masukBy(f.it,e.c);
     if(!q2||q2<=0){toast('Isi jatah pcs');return;}
     if(q2<masukSpk){toast('Jatah tidak boleh kurang dari yang sudah masuk ('+masukSpk+' pcs)');return;}
@@ -1059,14 +1064,14 @@ function addKasFor(oid,prod,c){
   KF.c=prod+'||'+c;
   var h='<div class="sh-head"><div><div class="sh-buyer">Tambah kasbon</div><div class="sh-meta">'+esc(c)+' · '+esc(prod)+'</div></div><button class="close" onclick="openKasDetail('+oid+',\''+esc(prod).replace(/'/g,"\\'")+'\',\''+esc(c).replace(/'/g,"\\'")+'\')">✕</button></div>';
   h+='<div class="card" style="margin-top:14px">'
-    +'<div class="field"><label>Jumlah kasbon (Rp)</label><input id="kasAmt" type="number" inputmode="numeric" min="1000" step="1000" placeholder="0"><div class="help">ketik angka penuh, contoh <b>5000000</b> untuk Rp 5.000.000</div></div>'
+    +'<div class="field"><label>Jumlah kasbon (Rp)</label><input id="kasAmt" type="text" inputmode="numeric" placeholder="0" oninput="moneyRp(this)"><div class="help">ketik angka penuh, contoh <b>5000000</b> untuk Rp 5.000.000</div></div>'
     +'<button class="btn-primary" onclick="submitKasFrom('+oid+',\''+esc(prod).replace(/'/g,"\\'")+'\',\''+esc(c).replace(/'/g,"\\'")+'\')">Simpan kasbon</button>'
     +'</div>';
   subRender(h);
   var i=document.getElementById('kasAmt'); if(i)i.focus();
 }
 function submitKasFrom(oid,prod,c){
-  var amt=parseInt(document.getElementById('kasAmt').value); if(!amt||amt<=0){toast('Isi jumlah kasbon dulu');return;}
+  var amt=numv('kasAmt'); if(!amt||amt<=0){toast('Isi jumlah kasbon dulu');return;}
   var o=state.orders.filter(function(x){return x.id===oid;})[0];
   var it=o.items.filter(function(x){return x.produk===prod;})[0];
   it.kasbon.push({id:uid(),c:c,amount:amt,tgl:todayIso()});
@@ -1134,11 +1139,11 @@ function toggleKas(){
   if(!KF.c||!opts.some(function(x){return x.v===KF.c;})) KF.c=opts[0].v;
   box.innerHTML='<div class="kasform"><div class="field"><label>Pengrajin</label><select onchange="KF.c=this.value">'
     +opts.map(function(x){return '<option value="'+x.v+'"'+(x.v===KF.c?' selected':'')+'>'+x.l+'</option>';}).join('')+'</select></div>'
-    +'<div class="field"><label>Jumlah kasbon (Rp)</label><input id="kasAmt" type="number" inputmode="numeric" min="1000" step="1000" placeholder="0"><div class="help">ketik angka penuh, contoh <b>5000000</b> untuk Rp 5.000.000</div></div>'
+    +'<div class="field"><label>Jumlah kasbon (Rp)</label><input id="kasAmt" type="text" inputmode="numeric" placeholder="0" oninput="moneyRp(this)"><div class="help">ketik angka penuh, contoh <b>5000000</b> untuk Rp 5.000.000</div></div>'
     +'<button class="btn-primary" onclick="submitKas()">Simpan kasbon</button></div>';
 }
 function submitKas(){
-  var amt=parseInt(document.getElementById('kasAmt').value); if(!amt||amt<=0){toast('Isi jumlah kasbon dulu');return;}
+  var amt=numv('kasAmt'); if(!amt||amt<=0){toast('Isi jumlah kasbon dulu');return;}
   var id=parseInt(document.getElementById('sheetBody').dataset.oid);
   var o=state.orders.filter(function(x){return x.id===id;})[0];
   var parts=KF.c.split('||'), prod=parts[0], c=parts[1];
@@ -1168,8 +1173,8 @@ function renderSpkRows(i){
     var head = SPKD.rows.length>1 ? '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div class="sec-l" style="margin:0 0 8px">Pengrajin '+(ri+1)+'</div><button class="linkbtn" onclick="rmSpkRow('+i+','+ri+')">Hapus</button></div>' : '';
     return '<div class="card" style="margin-top:10px">'+head
       +'<div class="field"><label>Nama pengrajin</label><input type="text" value="'+esc(r.c)+'" oninput="SPKD.rows['+ri+'].c=this.value" placeholder="mis. Pengrajin I"></div>'
-      +'<div class="field"><label>Jatah (pcs)</label><input type="number" inputmode="numeric" min="1" value="'+esc(r.qty)+'" oninput="SPKD.rows['+ri+'].qty=this.value;updateSpkSisa('+i+')" placeholder="0"></div>'
-      +'<div class="field"><label>Upah per pcs (Rp)</label><input type="number" inputmode="numeric" min="1" value="'+esc(r.rate)+'" oninput="SPKD.rows['+ri+'].rate=this.value" placeholder="0"><div class="help">contoh ketik <b>95000</b> = Rp 95.000/pcs</div></div>'
+      +'<div class="field"><label>Jatah (pcs)</label><input type="text" inputmode="numeric" value="'+dRp(r.qty)+'" oninput="SPKD.rows['+ri+'].qty=moneyRp(this);updateSpkSisa('+i+')" placeholder="0"></div>'
+      +'<div class="field"><label>Upah per pcs (Rp)</label><input type="text" inputmode="numeric" value="'+dRp(r.rate)+'" oninput="SPKD.rows['+ri+'].rate=moneyRp(this)" placeholder="0"><div class="help">contoh ketik <b>95000</b> = Rp 95.000/pcs</div></div>'
       +'</div>';
   }).join('');
   box.innerHTML='<div style="margin-top:6px"><div class="help" style="margin:2px 2px 0">Belum dibagi: <span id="spkSisa_'+i+'"><b>'+inf.sisa+' pcs</b> dari '+inf.qty.toLocaleString('id-ID')+'</span></div>'
@@ -1248,9 +1253,9 @@ function renderProds(){
     return '<div class="card" style="margin-top:10px">'
       +head
       +'<div class="field"><label>Nama produk</label><input type="text" value="'+esc(p.produk)+'" oninput="NEWO.items['+idx+'].produk=this.value" placeholder="mis. Kursi rotan"></div>'
-      +'<div class="field"><label>Jumlah (pcs)</label><input type="number" inputmode="numeric" value="'+esc(p.qty)+'" oninput="NEWO.items['+idx+'].qty=this.value" placeholder="0">'+qtyHelp+'</div>'
-      +'<div class="field"><label>Harga jual per pcs (USD)</label><input type="number" inputmode="decimal" value="'+esc(p.priceUsd)+'" oninput="NEWO.items['+idx+'].priceUsd=this.value" placeholder="0"></div>'
-      +'<div class="field"><label>Perkiraan biaya produksi (Rp)</label><input type="number" inputmode="numeric" value="'+esc(p.budget)+'" oninput="NEWO.items['+idx+'].budget=this.value" placeholder="0"><div class="help">total modal (bahan + upah), ketik angka penuh mis. <b>180000000</b></div></div>'
+      +'<div class="field"><label>Jumlah (pcs)</label><input type="text" inputmode="numeric" value="'+dRp(p.qty)+'" oninput="NEWO.items['+idx+'].qty=moneyRp(this)" placeholder="0">'+qtyHelp+'</div>'
+      +'<div class="field"><label>Harga jual per pcs (USD)</label><input type="text" inputmode="decimal" value="'+dUsd(p.priceUsd)+'" oninput="NEWO.items['+idx+'].priceUsd=moneyUsd(this)" placeholder="0"></div>'
+      +'<div class="field"><label>Perkiraan biaya produksi (Rp)</label><input type="text" inputmode="numeric" value="'+dRp(p.budget)+'" oninput="NEWO.items['+idx+'].budget=moneyRp(this)" placeholder="0"><div class="help">total modal (bahan + upah), ketik angka penuh mis. <b>180000000</b></div></div>'
       +'</div>';
   }).join('');
   document.getElementById('noProds').innerHTML=h;
@@ -1338,7 +1343,7 @@ function vSetor(){
   if(o.items.length>1)h+='<div class="field"><label>Produk</label><select onchange="setF(\'prod\',this.value,true)">'+o.items.map(function(x){return '<option value="'+esc(x.produk)+'"'+(x.produk===F.prod?' selected':'')+'>'+esc(x.produk)+'</option>';}).join('')+'</select></div>';
   if(spkList.length){
     h+='<div class="field"><label>Pengrajin</label><select onchange="setF(\'c\',this.value,false)">'+spkList.map(function(s){var sis=s.qty-masukBy(it,s.c); return '<option value="'+esc(s.c)+'"'+(s.c===F.c?' selected':'')+'>'+esc(s.c)+' (sisa '+Math.max(sis,0)+' pcs)</option>';}).join('')+'</select></div>';
-    h+='<div class="field"><label>Jumlah masuk (pcs)</label><input id="setQty" type="number" inputmode="numeric" min="1" placeholder="0">'+(sisaC!=null?'<div class="help">Sisa jatah '+esc(F.c)+': <b>'+Math.max(sisaC,0)+' pcs</b></div>':'')+'</div>';
+    h+='<div class="field"><label>Jumlah masuk (pcs)</label><input id="setQty" type="text" inputmode="numeric" placeholder="0" oninput="moneyRp(this)">'+(sisaC!=null?'<div class="help">Sisa jatah '+esc(F.c)+': <b>'+Math.max(sisaC,0)+' pcs</b></div>':'')+'</div>';
     h+='<button class="btn-primary" onclick="submitSetor()">Catat setoran</button>';
   } else h+='<div class="help">Order ini belum punya jatah pengrajin (SPK). Owner perlu membaginya dulu.</div>';
   h+='</div>';
@@ -1375,7 +1380,7 @@ function vSetor(){
 function pickCraft(oid,prod,c){ F.oid=oid; F.prod=prod; F.c=c; render(); var i=document.getElementById('setQty'); if(i){i.focus();} }
 function setF(k,v,resetDown){ if(k==='oid')v=parseInt(v); F[k]=v; if(resetDown){ if(k==='oid'){F.prod=null;F.c=null;} if(k==='prod'){F.c=null;} } render(); }
 function submitSetor(){
-  var q=parseInt((document.getElementById('setQty')||{}).value); if(!q||q<=0){toast('Isi jumlah pcs dulu');return;}
+  var q=numv('setQty'); if(!q||q<=0){toast('Isi jumlah pcs dulu');return;}
   var o=activeOrders().filter(function(x){return x.id===F.oid;})[0];
   var it=o.items.filter(function(x){return x.produk===F.prod;})[0];
   it.setoran.push({id:uid(),c:F.c,qty:q,tgl:todayIso()});
